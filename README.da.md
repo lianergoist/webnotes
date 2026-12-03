@@ -78,6 +78,8 @@ din samling til noter. Login og valgt samling huskes for hvert domæne for sig.
   at indeholde noter (VJOURNAL), og adressen laves af navnet (fx "Mine idéer" bliver til
   `/<bruger>/mine-ideer/`). Navnet kan ikke ændres bagefter herfra. Findes der slet ingen
   samling, tilbyder siden at oprette den første.
+- Nederst i listen står, hvilken bruger du er logget ind som. Browseren husker login, så ser du
+  andre samlinger end i DavNotes, er du måske logget ind med en anden konto.
 - Finder siden ikke samlingen, kan du angive stien: `/notes/?col=/thomas/noter/`.
 
 ## Hvordan den opfører sig
