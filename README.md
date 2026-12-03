@@ -78,6 +78,8 @@ your notes collection by itself. Login and selected collection are remembered se
   contain notes (VJOURNAL), and the address is derived from the name (e.g. "Mine idéer" becomes
   `/<user>/mine-ideer/`). The name cannot be changed from here afterwards. If there is no
   collection at all, the page offers to create the first one.
+- The bottom of the list shows which user you are signed in as. The browser remembers the login, so if
+  you see different collections than in DavNotes, you may be signed in with another account.
 - If the page cannot find the collection, you can specify the path: `/notes/?col=/thomas/noter/`.
 
 ## How it behaves

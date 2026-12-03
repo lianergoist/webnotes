@@ -831,6 +831,12 @@ async function main() {
     out.w.XMLHttpRequest.prototype.open = function (m, u, a, user, pass) { xhrOpen.push([m, u, user, !!pass]); return origOpen.apply(this, arguments); };
     check("log ud: menupunktet findes", out.$("btn-logout") && out.$("btn-logout").textContent === "Log ud", out.$("btn-logout") && out.$("btn-logout").textContent);
     await waitFor(() => !out.$("collection").hidden, 4000);
+    check("bruger: vises nederst i listen", !out.$("user").hidden && out.$("user").textContent === "Logget ind som anna", out.$("user").textContent);
+    out.$("lang").value = "en";
+    out.$("lang").dispatchEvent(new out.w.Event("change"));
+    check("bruger: følger sproget", out.$("user").textContent === "Signed in as anna", out.$("user").textContent);
+    out.$("lang").value = "da";
+    out.$("lang").dispatchEvent(new out.w.Event("change"));
     out.click(out.$("btn-new"));
     out.type(out.$("title"), "Skrevet lige før log ud");
     out.type(out.$("body"), "skal gemmes");
@@ -842,6 +848,7 @@ async function main() {
     check("log ud: browseren fik et forkert login (PROPFIND med brugernavn og adgangskode)",
       xhrOpen.length === 1 && xhrOpen[0][0] === "PROPFIND" && xhrOpen[0][2] === "logout" && xhrOpen[0][3], JSON.stringify(xhrOpen));
     check("log ud: noterne og samlingsvælgeren er fjernet", out.items().length === 0 && out.$("collection").hidden && out.$("title").value === "", out.items().length);
+    check("log ud: brugernavnet er fjernet", out.$("user").hidden && out.$("user").textContent === "", out.$("user").textContent);
     out.w.close();
 
     // login mislykkes

@@ -28,10 +28,12 @@
     preview: $("preview"), modeEdit: $("mode-edit"), modePreview: $("mode-preview"), toolbar: $("toolbar"),
     btnMenu: $("btn-menu"), menu: $("menu"), btnImport: $("btn-import"), fileImport: $("file-import"),
     btnExportMd: $("btn-export-md"), btnExportTxt: $("btn-export-txt"), btnLogout: $("btn-logout"),
+    user: $("user"),
   };
 
   const blank = () => ({ title: "", body: "", tags: [] });
   const state = {
+    user: null,            // brugernavnet, der er logget ind med (fra principal-stien)
     collection: null,
     cols: [],              // kendte samlinger [{href, name, ...}]
     notes: new Map(),      // uid -> note
@@ -443,11 +445,32 @@
     closeEditor();
     els.collection.textContent = "";
     els.collection.hidden = true;
+    state.user = null;
+    showUser();
     document.body.dataset.view = "loggedout"; // kun beskeden vises (style.css)
     showBanner(tr("loggedOut"), { sticky: true, action: { label: tr("login"), run: () => location.reload() } });
   }
 
   // ---- start --------------------------------------------------------------
+
+  // Vis, hvem man er logget ind som. Browseren husker Basic-login, så man kan være logget ind
+  // med en anden konto end i appen og ellers ikke se, hvorfor samlingerne er forskellige.
+  function showUser() {
+    els.user.hidden = !state.user;
+    els.user.textContent = state.user ? tr("signedInAs", { user: state.user }) : "";
+    els.user.title = els.user.textContent;
+  }
+
+  // Brugernavnet er sidste led i principal-stien, fx "/thomas@example.dk/" -> "thomas@example.dk".
+  async function loadUser() {
+    try {
+      const parts = (await dav.principalPath()).split("/").filter(Boolean);
+      state.user = parts.length ? parts[parts.length - 1] : null;
+    } catch (e) {
+      state.user = null; // ikke vigtigt nok til at standse appen
+    }
+    showUser();
+  }
 
   // Samlinger kun til noter først, så navn.
   function sortCols(cols) {
@@ -512,6 +535,7 @@
       } else {
         cols = sortCols((await dav.discover()).filter((c) => c.journal));
       }
+      await loadUser();
       state.cols = cols;
       if (!cols.length) {
         setStatus("");
@@ -887,6 +911,7 @@
   function relocalize() {
     I18n.apply(document);
     if (state.cols.length) fillCollections(state.cols);
+    showUser();
     syncStatus();
     render();
     updateMeta(state.selected !== null ? state.notes.get(state.selected) : null);
